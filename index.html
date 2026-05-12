@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowOS · AI-Native Enterprise Coordination Platform</title>
+<link rel="stylesheet" href="css/portfolio.css">
+</head>
+<body>
+<div class="app">
+
+<!-- ===== Sidebar ===== -->
+<nav class="sidebar">
+  <div class="sidebar-brand">Flow<span>OS</span></div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" data-page="home"><span class="icon">🏠</span>总览·逻辑链</div>
+    <div class="nav-item" data-page="workflow"><span class="icon">🔀</span>工作流编排</div>
+    <div class="nav-item" data-page="identity"><span class="icon">🏷️</span>实体解析</div>
+    <div class="nav-item" data-page="monitor"><span class="icon">📡</span>执行监控</div>
+    <div class="nav-item" data-page="analytics"><span class="icon">📊</span>数据分析</div>
+    <div class="nav-item" data-page="protocol"><span class="icon">📡</span>协议 Playground</div>
+    <div class="nav-item" data-page="architecture"><span class="icon">🏗️</span>架构全景</div>
+  </div>
+  <div class="sidebar-footer">
+    <div style="font-size:.82em;color:#94a3b8;margin-bottom:4px">FlowOS · 设计者 Daniel</div>
+    <div style="display:flex;gap:10px;font-size:.78em">
+      <a href="mailto:daniel@example.com" style="color:#6c5ce7;text-decoration:none">📧 联系我</a>
+      <a href="https://github.com/danielzheng" target="_blank" style="color:#6c5ce7;text-decoration:none">🐙 GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Main Content ===== -->
+<div class="main">
+  <div class="topbar">
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleSidebar()" aria-label="打开菜单">☰</button>
+    <div style="display:flex;align-items:center;gap:10px;overflow:hidden">
+      <div class="topbar-title" id="topbar-title">总览·逻辑链</div>
+      <select id="scenarioSelect" class="scenario-select"></select>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="https://github.com/danielzheng" target="_blank" class="cta-btn" title="查看作者">🐙 Daniel</a>
+      <a href="mailto:daniel@example.com" class="cta-btn cta-primary">📧 联系我</a>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- ===== Page: Home ===== -->
+    <div class="page active" id="page-home">
+      <div class="home-header">
+        <div class="pain-tag">🤯 N×(N-1)/2 条系统集成线让你的团队疲于奔命？</div>
+        <h1>从点对点混乱到 Agent Mesh 秩序</h1>
+        <p>设计一个让异构系统通过<strong>「共享理解」</strong>而非手工映射来协同工作的分布式 Agent 架构。<br>每个系统只需<strong>一条协议</strong>连接到 Hub，而非与 N-1 个系统分别集成。</p>
+        <div class="hero-badges">
+          <span class="hero-badge">🏗️ 第一性原理设计</span>
+          <span class="hero-badge">🤖 Hub + Sub-Agent 架构</span>
+          <span class="hero-badge">📐 Identity·State·Intent 三原语</span>
+        </div>
+      </div>
+      <div class="chain-row" id="chainRow"></div>
+
+      <!-- ===== Comparison Visual ===== -->
+      <div class="compare-section">
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px">
+          <span class="cmp-badge">交互对比</span>
+          <span style="font-size:.82em;font-weight:600">传统点对点 vs FlowOS Agent Mesh</span>
+        </div>
+        <div class="cmp-toggle">
+          <span class="cmp-label active" id="cmpLblT">🌐 传统点对点</span>
+          <div class="cmp-track" id="cmpTrack"><div class="cmp-knob"></div></div>
+          <span class="cmp-label" id="cmpLblF">⚡ FlowOS</span>
+        </div>
+        <div class="cmp-canvas">
+          <svg viewBox="0 0 700 380" id="cmpSvg"></svg>
+        </div>
+        <div class="cmp-stats" id="cmpStats">
+          <div class="kpi-card bad">
+            <div class="label">系统间连接数</div>
+            <div class="value" id="cmpConnVal">15</div>
+            <div class="label" id="cmpConnDesc">每对新系统需手动集成</div>
+          </div>
+          <div class="kpi-card bad">
+            <div class="label">变更成本</div>
+            <div class="value" id="cmpCostVal">N×(N-1)/2</div>
+            <div class="label" id="cmpCostDesc">增减一个 = 维护 N-1 条线</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="homeKpis"></div>
+      <div class="section-title" style="margin-top:16px">核心原则</div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi-card" style="background:var(--blue-bg);border-color:var(--blue-border)">
+          <strong style="font-size:.85em;">🤖 Hub — 理解"世界"</strong>
+          <div style="font-size:.78em;color:var(--text-muted);line-height:1.8;margin-top:6px">意图理解 · 任务路由 · 身份协调 · 流程状态 · Agent 注册</div>
+          <div style="font-size:.72em;color:var(--blue);margin-top:4px">跨系统协调</div>
+        </div>
+        <div class="kpi-card" style="background:var(--green-bg);border-color:var(--green-border)">
+          <strong style="font-size:.85em;">🤖 Agent — 理解"自己"</strong>
+          <div style="font-size:.78em;color:var(--text-muted);line-height:1.8;margin-top:6px">Schema 理解 · 字段映射 · API 执行 · 事件检测 · 指纹搜索</div>
+          <div style="font-size:.72em;color:var(--green);margin-top:4px">单系统内部</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Page: Workflow ===== -->
+    <div class="page" id="page-workflow">
+      <div class="section-title">可视化工作流编排</div>
+      <div class="workflow-area">
+        <div class="nl-input">
+          <textarea id="nlInput" placeholder="用自然语言描述你想要的自动化流程…&#10;例如：当 CRM 新签客户后，自动在 ERP 创建供应商，发 OA 审批，飞书通知" rows="2">当 CRM 新签客户后，自动在 ERP 创建供应商，发 OA 审批，并在飞书群通知华南销售战队</textarea>
+          <button class="btn" onclick="generateWorkflow()">生成工作流</button>
+        </div>
+        <div id="aiStatus" class="ai-status" style="display:none">
+          <span><span class="dot"></span>AI 解析中...</span>
+          <span id="aiDetail">识别触发器...</span>
+        </div>
+        <div id="workflowCanvas" class="wf-canvas"></div>
+      </div>
+      <div class="section-title">生成详情</div>
+      <div id="workflowDetail" class="entity-panel"></div>
+    </div>
+
+    <!-- ===== Page: Identity ===== -->
+    <div class="page" id="page-identity">
+      <div class="section-title">实体解析 · Identity Layer</div>
+      <div class="entity-panel">
+        <div class="entity-header">
+          <span>AI 字段映射结果 — CRM "客户" ↔ ERP "供应商"</span>
+          <span style="color:var(--text-dim)">基于 Schema + 历史数据推断</span>
+        </div>
+        <div id="identityRows"></div>
+        <div class="ai-suggestion"><strong>🤖 AI 建议：</strong><span id="aiSuggestionText"></span></div>
+      </div>
+      <div class="entity-panel">
+        <div class="entity-header"><span>身份匹配历史</span></div>
+        <table><thead><tr><th>时间</th><th>实体</th><th>匹配方式</th><th>置信度</th></tr></thead>
+          <tbody id="matchHistoryBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Page: Monitor ===== -->
+    <div class="page" id="page-monitor">
+      <div class="section-title">执行监控 · State Layer</div>
+      <div class="exec-header" id="execInfo"></div>
+      <div class="section-title">执行时间线</div>
+      <div class="entity-panel"><ul class="timeline" id="execTimeline"></ul></div>
+      <div class="section-title">事件总线日志</div>
+      <div class="event-log" id="eventLogContent"></div>
+      <div style="display:flex;gap:8px;margin-top:16px;justify-content:center">
+        <button class="btn" onclick="simulateExecution()">▶ 模拟执行</button>
+        <button class="btn" style="background:var(--text-muted)" onclick="resetMonitor()">⟳ 重置</button>
+      </div>
+    </div>
+
+    <!-- ===== Page: Analytics ===== -->
+    <div class="page" id="page-analytics">
+      <div class="section-title">数据分析仪表盘</div>
+      <div class="kpi-grid" id="analyticsKpis"></div>
+      <div class="section-title">工作流性能</div>
+      <div class="table-wrap"><table><thead><tr><th>工作流名称</th><th>执行次数</th><th>成功率</th><th>AI 介入</th><th>平均耗时</th></tr></thead>
+        <tbody id="workflowTableBody"></tbody>
+      </table></div>
+      <div class="section-title" style="margin-top:20px">AI 能力覆盖</div>
+      <div class="ai-grid" id="aiCapGrid"></div>
+    </div>
+
+    <!-- ===== Page: Protocol Playground ===== -->
+    <div class="page" id="page-protocol">
+      <div class="section-title">Agent 协议 Playground</div>
+      <div class="proto-intro">
+        <p style="font-size:.82em;color:var(--text-muted);line-height:1.6;margin-bottom:16px">
+          FlowOS 定义了 <strong>5 种标准化协议消息</strong>，让 Hub 和 Agent 之间通过统一语言协作。
+          点击下方消息类型，查看协议的完整定义和实际工作场景。
+        </p>
+      </div>
+      <div class="proto-diagram" id="protoDiagram">
+        <svg viewBox="0 0 700 260" id="protoSvg"></svg>
+      </div>
+      <div class="proto-tabs" id="protoTabs"></div>
+      <div class="proto-detail" id="protoDetail"></div>
+    </div>
+
+    <!-- ===== Page: Architecture ===== -->
+    <div class="page" id="page-architecture">
+      <div class="section-title">架构全景</div>
+      <div class="arch-container" id="archPrimitive"></div>
+      <div class="arch-arrow">↓ 实现为 ↓</div>
+      <div class="arch-container" id="archProtocol"></div>
+      <div class="arch-arrow">↓ 运行在 ↓</div>
+      <div class="arch-container" id="archRuntime"></div>
+      <div class="arch-arrow">+ 横切关注点</div>
+      <div class="arch-container" id="archCross"></div>
+      <div class="section-title" style="margin-top:20px">判定法则</div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+        <div class="kpi-card" style="background:var(--blue-bg);border-color:var(--blue-border);text-align:center">
+          <div style="font-size:.9em;font-weight:600;color:var(--blue)">Hub 做</div>
+          <div style="font-size:.78em;margin-top:4px">跨系统协调归 Hub</div>
+        </div>
+        <div class="kpi-card" style="background:var(--green-bg);border-color:var(--green-border);text-align:center">
+          <div style="font-size:.9em;font-weight:600;color:var(--green)">Agent 做</div>
+          <div style="font-size:.78em;margin-top:4px">单系统内部归 Agent</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+<div class="sidebar-mask" id="sidebarMask" onclick="toggleSidebar()"></div>
+</div><!-- /app -->
+
+<script src="data/demo-data.js"></script>
+<script src="js/portfolio.js"></script>
+
+<!-- ===== Node Detail Modal ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span id="modalTitle"></span>
+      <button class="modal-close" onclick="closeNodeDetail()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+</body>
+</html>

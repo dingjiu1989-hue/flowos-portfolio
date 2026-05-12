@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlowOS · 架构对比预览</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f8fafb;color:#1a1d23;display:flex;justify-content:center;padding:40px 20px}
+.preview{max-width:960px;width:100%}
+
+/* Header */
+.header{text-align:center;margin-bottom:32px}
+.header h1{font-size:1.5em;font-weight:700;margin-bottom:6px}
+.header p{font-size:.88em;color:#7c8294;line-height:1.6}
+
+/* Toggle */
+.toggle-wrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:24px}
+.toggle-label{font-size:.82em;font-weight:500;color:#7c8294;cursor:pointer;transition:color .2s;user-select:none}
+.toggle-label.active{color:#1a1d23}
+.toggle-track{
+  width:48px;height:26px;border-radius:13px;background:#d1d5db;cursor:pointer;
+  position:relative;transition:background .3s;flex-shrink:0;
+}
+.toggle-track.on{background:#6c5ce7}
+.toggle-knob{
+  width:22px;height:22px;border-radius:50%;background:#fff;position:absolute;
+  top:2px;left:2px;transition:transform .3s;box-shadow:0 1px 4px rgba(0,0,0,.15);
+}
+.toggle-track.on .toggle-knob{transform:translateX(22px)}
+
+/* Canvas */
+.canvas-wrap{
+  background:#fff;border:1px solid #e3e8ef;border-radius:12px;
+  padding:24px;min-height:500px;position:relative;overflow:hidden;
+}
+.canvas-wrap .label-overlay{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  font-size:.75em;color:#7c8294;background:rgba(255,255,255,.9);
+  padding:2px 12px;border-radius:4px;z-index:5;
+}
+
+svg{display:block;width:100%;height:auto}
+
+/* Nodes */
+.system-node{cursor:pointer;transition:all .3s}
+.system-node:hover{filter:brightness(1.1)}
+.system-node-bg{transition:fill .2s}
+.system-node-label{font-size:12px;font-weight:600;fill:#1a1d23;user-select:none}
+
+/* Edges */
+.edge{stroke-width:1.8;fill:none;transition:all .5s}
+.edge.traditional{stroke:#fca5a5;stroke-opacity:.5}
+.edge.traditional:hover{stroke:#ef4444;stroke-opacity:.8;stroke-width:2.5}
+.edge.flowos{stroke:#a7f3d0;stroke-opacity:.6}
+.edge.flowos.hub-active{stroke:#6c5ce7;stroke-opacity:.7;stroke-width:2.5}
+.edge.hidden{opacity:0;pointer-events:none}
+.edge.fade-in{opacity:1}
+
+/* Hub pulse */
+@keyframes hubPulse{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:.1;transform:scale(1.08)}}
+.pulse-ring{animation:hubPulse 2s ease-in-out infinite;transform-origin:center}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.stats-card{padding:14px;background:#f8fafb;border:1px solid #e3e8ef;border-radius:8px;text-align:center}
+.stats-card .stat-val{font-size:1.5em;font-weight:700;margin-bottom:2px}
+.stats-card .stat-label{font-size:.75em;color:#7c8294}
+.stats-card .stat-sub{font-size:.72em;color:#a3aabf;margin-top:2px}
+.stats-card.good .stat-val{color:#10b981}
+.stats-card.bad .stat-val{color:#ef4444}
+
+/* Legend */
+.legend{display:flex;gap:16px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.75em;color:#7c8294}
+.legend-dot{width:10px;height:10px;border-radius:50%}
+
+/* System labels for traditional view */
+.traditional-badge{font-size:10px;fill:#ef4444;font-weight:500}
+
+/* Compatibility preview hint */
+.preview-badge{
+  background:#ede9fe;color:#6c5ce7;font-size:.72em;padding:4px 12px;
+  border-radius:20px;display:inline-block;margin-bottom:12px;
+}
+
+@media(max-width:640px){
+  .toggle-label{font-size:.75em}
+  .stats-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="preview">
+  <div class="header">
+    <div class="preview-badge">🔮 交互式预览 · 可集成到 Portfolio</div>
+    <h1>传统点对点集成 vs FlowOS Agent Mesh</h1>
+    <p>同一个问题，两种架构方案。拖拽切换对比</p>
+  </div>
+
+  <div class="toggle-wrap">
+    <span class="toggle-label active" id="labelLeft">🌐 传统点对点</span>
+    <div class="toggle-track" id="toggleTrack">
+      <div class="toggle-knob" id="toggleKnob"></div>
+    </div>
+    <span class="toggle-label" id="labelRight">⚡ FlowOS Agent Mesh</span>
+  </div>
+
+  <div class="canvas-wrap" id="canvasWrap">
+    <svg viewBox="0 0 700 440" id="mainSvg"></svg>
+  </div>
+
+  <div class="stats-row" id="statsRow">
+    <div class="stats-card bad">
+      <div class="stat-val" id="statConnections">15</div>
+      <div class="stat-label">系统间连接数</div>
+      <div class="stat-sub" id="statDesc">每对新系统需手动集成</div>
+    </div>
+    <div class="stats-card bad">
+      <div class="stat-val" id="statChanges">N×(N-1)/2</div>
+      <div class="stat-label">变更成本</div>
+      <div class="stat-sub" id="statSub">增减一个系统 = 重新维护 N-1 条线</div>
+    </div>
+  </div>
+
+  <div class="legend"></div>
+</div>
+
+<script>
+(() => {
+  const SVG_W = 700, SVG_H = 440;
+  const CX = 350, CY = 220;
+  const RADIUS = 140;
+  const systems = [
+    { id: 'crm',    label: 'CRM',  sub: 'Salesforce',   emoji: '👥' },
+    { id: 'erp',    label: 'ERP',  sub: '金蝶',          emoji: '📊' },
+    { id: 'oa',     label: 'OA',   sub: '飞书审批',       emoji: '✍️' },
+    { id: 'wms',    label: 'WMS',  sub: '仓库系统',       emoji: '📦' },
+    { id: 'msg',    label: '消息',  sub: '企微/飞书',      emoji: '💬' },
+    { id: 'iot',    label: 'IoT',  sub: '设备监控',       emoji: '🔧' },
+  ];
+  const N = systems.length;
+  const colors = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ef4444','#ec4899'];
+
+  // Compute node positions (hexagon, but slightly randomized for more realistic traditional look)
+  const angleStep = (2 * Math.PI) / N;
+  const systemPositions = systems.map((s, i) => {
+    // Jitter positions slightly in traditional view for visual chaos
+    const angle = angleStep * i - Math.PI / 2;
+    const jitter = { traditional: { r: () => RADIUS + (Math.random()-0.5)*30, a: () => angle + (Math.random()-0.5)*0.15 } };
+    return {
+      x: CX + RADIUS * Math.cos(angle),
+      y: CY + RADIUS * Math.sin(angle),
+      label: s.label, sub: s.sub, emoji: s.emoji, color: colors[i], id: s.id,
+      jangle: angle
+    };
+  });
+
+  const svg = document.getElementById('mainSvg');
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+
+  // Arrow marker for FlowOS
+  const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+  marker.setAttribute('id', 'arrowFlow');
+  marker.setAttribute('markerWidth', '8');
+  marker.setAttribute('markerHeight', '8');
+  marker.setAttribute('refX', '8');
+  marker.setAttribute('refY', '4');
+  marker.setAttribute('orient', 'auto');
+  const arrowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arrowPath.setAttribute('d', 'M0,0 L8,4 L0,8 Z');
+  arrowPath.setAttribute('fill', '#6c5ce7');
+  marker.appendChild(arrowPath);
+  defs.appendChild(marker);
+
+  // Traditional arrow marker (red)
+  const markerT = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+  markerT.setAttribute('id', 'arrowT');
+  markerT.setAttribute('markerWidth', '6');
+  markerT.setAttribute('markerHeight', '6');
+  markerT.setAttribute('refX', '6');
+  markerT.setAttribute('refY', '3');
+  markerT.setAttribute('orient', 'auto');
+  const arrowT = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arrowT.setAttribute('d', 'M0,0 L6,3 L0,6 Z');
+  arrowT.setAttribute('fill', '#fca5a5');
+  markerT.appendChild(arrowT);
+  defs.appendChild(markerT);
+
+  svg.appendChild(defs);
+
+  // ===== Groups =====
+  const traditionalG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const flowosG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const nodesG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const labelsG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  traditionalG.setAttribute('id', 'gTraditional');
+  flowosG.setAttribute('id', 'gFlowOS');
+
+  // ===== Traditional edges: complete graph K6 =====
+  const connections = [];
+  for (let i = 0; i < N; i++) {
+    for (let j = i+1; j < N; j++) {
+      connections.push({ i, j });
+    }
+  }
+
+  connections.forEach(({i, j}) => {
+    const p1 = systemPositions[i], p2 = systemPositions[j];
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', p1.x); line.setAttribute('y1', p1.y);
+    line.setAttribute('x2', p2.x); line.setAttribute('y2', p2.y);
+    line.classList.add('edge', 'traditional');
+    traditionalG.appendChild(line);
+  });
+
+  // ===== FlowOS edges: star topology =====
+  systemPositions.forEach(p => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', p.x); line.setAttribute('y1', p.y);
+    line.setAttribute('x2', CX); line.setAttribute('y2', CY);
+    line.classList.add('edge', 'flowos');
+    flowosG.appendChild(line);
+  });
+
+  // Hub node (FlowOS)
+  const hubG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  const hubCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  hubCircle.setAttribute('cx', CX); hubCircle.setAttribute('cy', CY);
+  hubCircle.setAttribute('r', 32);
+  hubCircle.setAttribute('fill', '#6c5ce7');
+  hubCircle.setAttribute('class', 'system-node');
+  const pulseRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  pulseRing.setAttribute('cx', CX); pulseRing.setAttribute('cy', CY);
+  pulseRing.setAttribute('r', 44);
+  pulseRing.setAttribute('fill', '#6c5ce7');
+  pulseRing.classList.add('pulse-ring');
+  hubG.appendChild(pulseRing);
+  hubG.appendChild(hubCircle);
+  const hubLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  hubLabel.setAttribute('x', CX); hubLabel.setAttribute('y', CY + 8);
+  hubLabel.setAttribute('text-anchor', 'middle');
+  hubLabel.setAttribute('fill', '#fff');
+  hubLabel.setAttribute('font-size', '20');
+  hubLabel.setAttribute('font-weight', '700');
+  hubLabel.textContent = '🤖';
+  hubG.appendChild(hubLabel);
+  const hubName = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  hubName.setAttribute('x', CX); hubName.setAttribute('y', CY + 54);
+  hubName.setAttribute('text-anchor', 'middle');
+  hubName.setAttribute('fill', '#6c5ce7');
+  hubName.setAttribute('font-size', '11');
+  hubName.setAttribute('font-weight', '600');
+  hubName.textContent = 'Hub Agent';
+  hubG.appendChild(hubName);
+  flowosG.appendChild(hubG);
+
+  // ===== System nodes =====
+  systemPositions.forEach(p => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'system-node');
+
+    // Background circle
+    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    bg.setAttribute('cx', p.x); bg.setAttribute('cy', p.y);
+    bg.setAttribute('r', 28);
+    bg.setAttribute('fill', '#fff');
+    bg.setAttribute('stroke', p.color);
+    bg.setAttribute('stroke-width', '2');
+    bg.classList.add('system-node-bg');
+    g.appendChild(bg);
+
+    // Emoji
+    const emoji = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    emoji.setAttribute('x', p.x); emoji.setAttribute('y', p.y);
+    emoji.setAttribute('text-anchor', 'middle');
+    emoji.setAttribute('dy', '4');
+    emoji.setAttribute('font-size', '18');
+    emoji.textContent = p.emoji;
+    g.appendChild(emoji);
+
+    // Label
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', p.x); label.setAttribute('y', p.y + 44);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('font-size', '11');
+    label.setAttribute('font-weight', '600');
+    label.setAttribute('fill', '#1a1d23');
+    label.classList.add('system-node-label');
+    label.textContent = p.label;
+    g.appendChild(label);
+
+    // Sub label
+    const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    sub.setAttribute('x', p.x); sub.setAttribute('y', p.y + 56);
+    sub.setAttribute('text-anchor', 'middle');
+    sub.setAttribute('font-size', '9');
+    sub.setAttribute('fill', '#a3aabf');
+    sub.textContent = p.sub;
+    g.appendChild(sub);
+
+    // Traditional chaos overlay badge
+    const badge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    badge.setAttribute('x', p.x + 24); badge.setAttribute('y', p.y - 32);
+    badge.setAttribute('text-anchor', 'middle');
+    badge.setAttribute('font-size', '9');
+    badge.setAttribute('fill', '#ef4444');
+    badge.setAttribute('font-weight', '500');
+    badge.classList.add('traditional-badge');
+    badge.textContent = '×' + (N-1);
+    g.appendChild(badge);
+
+    nodesG.appendChild(g);
+  });
+
+  svg.appendChild(traditionalG);
+  svg.appendChild(flowosG);
+  svg.appendChild(nodesG);
+  svg.appendChild(labelsG);
+
+  // ===== State =====
+  let isFlowOS = false;
+
+  function updateView() {
+    // Traditional edges
+    traditionalG.querySelectorAll('.edge').forEach(e => {
+      e.classList.toggle('hidden', isFlowOS);
+    });
+
+    // Traditional badges
+    labelsG.querySelectorAll('.traditional-badge')?.forEach(b => {
+      b.classList.toggle('hidden', isFlowOS);
+    });
+
+    // FlowOS edges + hub
+    flowosG.querySelectorAll('.edge').forEach(e => {
+      e.classList.toggle('hidden', !isFlowOS);
+    });
+    flowosG.querySelectorAll('.pulse-ring').forEach(r => {
+      r.classList.toggle('hidden', !isFlowOS);
+    });
+    hubG.querySelectorAll('.system-node, .pulse-ring, text').forEach(el => {
+      el.classList.toggle('hidden', !isFlowOS);
+    });
+
+    // Stats
+    if (isFlowOS) {
+      document.getElementById('statConnections').textContent = '6';
+      document.getElementById('statConnections').style.color = '#10b981';
+      document.getElementById('statDesc').textContent = '每系统1条到Hub的协议连接';
+      document.getElementById('statChanges').textContent = 'O(N)';
+      document.getElementById('statChanges').style.color = '#10b981';
+      document.getElementById('statSub').textContent = '增减系统 = 只需接/断1条协议';
+    } else {
+      document.getElementById('statConnections').textContent = '15';
+      document.getElementById('statConnections').style.color = '#ef4444';
+      document.getElementById('statDesc').textContent = '每对新系统需手动集成';
+      document.getElementById('statChanges').textContent = 'N×(N-1)/2';
+      document.getElementById('statChanges').style.color = '#ef4444';
+      document.getElementById('statSub').textContent = '增减一个系统 = 重新维护 N-1 条线';
+    }
+
+    // Labels
+    document.getElementById('labelLeft').classList.toggle('active', !isFlowOS);
+    document.getElementById('labelRight').classList.toggle('active', isFlowOS);
+  }
+
+  // ===== Toggle =====
+  const track = document.getElementById('toggleTrack');
+  track.addEventListener('click', () => {
+    isFlowOS = !isFlowOS;
+    track.classList.toggle('on', isFlowOS);
+    updateView();
+  });
+
+  document.getElementById('labelLeft').addEventListener('click', () => {
+    if (isFlowOS) { isFlowOS = false; track.classList.remove('on'); updateView(); }
+  });
+  document.getElementById('labelRight').addEventListener('click', () => {
+    if (!isFlowOS) { isFlowOS = true; track.classList.add('on'); updateView(); }
+  });
+
+  // Init: show traditional
+  updateView();
+})();
+</script>
+</body>
+</html>
